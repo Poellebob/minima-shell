@@ -16,7 +16,7 @@
           }
           {
             __unkeyed-1 = "<leader>d";
-            group = "Diagnostics";
+            group = "LSP / Diagnostics";
           }
           {
             __unkeyed-1 = "<leader>f";

@@ -40,5 +40,14 @@
         };
       };
     };
+
+    programs.nixvim.keymaps = lib.mkIf config.programs.nixvim.plugins.trouble.enable [
+      {
+        mode = "n";
+        key = "<leader>dD";
+        action = "<cmd>Trouble diagnostics toggle<CR>";
+        options.desc = "All diagnostics";
+      }
+    ];
   };
 }

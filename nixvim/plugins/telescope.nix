@@ -104,6 +104,18 @@
       }
       {
         mode = "n";
+        key = "<leader>do";
+        action = "<cmd>Telescope lsp_document_symbols<CR>";
+        options.desc = "Symbols in file";
+      }
+      {
+        mode = "n";
+        key = "<leader>dW";
+        action = "<cmd>Telescope lsp_dynamic_workspace_symbols<CR>";
+        options.desc = "Symbols in workspace";
+      }
+      {
+        mode = "n";
         key = "<leader>gb";
         action = "<cmd>Telescope git_branches<CR>";
         options.desc = "Git branches";

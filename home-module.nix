@@ -227,16 +227,18 @@ in
       syntaxHighlighting.enable = true;
       initContent = ''
         git_prompt() {
-          git rev-parse --is-inside-work-tree &>/dev/null || return
+          local branch git_status dirty=""
+          branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null \
+            || git rev-parse --short HEAD 2>/dev/null) || return
 
-          local b s
-          b=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
-          s=$(git status --porcelain 2>/dev/null)
+          git_status=$(git status --porcelain 2>/dev/null)
+          [[ -n $git_status ]] && dirty='[*]'
 
-          printf " %%{\e[35m%%}%s%s%%{\e[0m%%}" "$b" "$( [ -n "$s" ] && printf "*" )"
+          print -r -- " %F{magenta}''${branch//\%/%%}$dirty%f"
         }
 
-        PS1='%{$( [ $? -ne 0 ] && printf "\e[31m%d\e[0m " $? )%}%{\e[36m%}%~%{\e[0m%}$(git_prompt) %{\e[90m%}›%{\e[0m%} '
+        PS1='%(?..%F{red}%?%f )%F{cyan}%~%f$(git_prompt)
+        %F{8}->%f '
 
         zv() { local prev="$PWD"; z "$1" || return; nvim .; cd "$prev"; }
         ziv() { local prev="$PWD"; zi || return; nvim .; cd "$prev"; }
@@ -276,7 +278,7 @@ in
         git_status.style = "purple";
         cmd_duration.disabled = false;
         aws.symbol = "󰸏 ";
-        bun.symbol = "󰟓 ";
+        bun.symbol = " ";
         c.symbol = "󰙱 ";
         conda.symbol = "󱔎 ";
         dart.symbol = "󰔶 ";

@@ -16,7 +16,11 @@
             "gD" = "declaration";
             "gi" = "implementation";
             "K" = "hover";
-            "<leader>ca" = "code_action";
+            "<leader>dh" = "hover";
+            "<leader>ds" = "signature_help";
+            "<leader>dr" = "references";
+            "<leader>dR" = "rename";
+            "<leader>dt" = "type_definition";
           };
         };
 
