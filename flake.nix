@@ -14,10 +14,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixvim = {
-      url = "github:nix-community/nixvim";
-    };
-
     scroll-flake = {
       url = "github:Diax170/scroll-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -34,7 +30,6 @@
       self,
       nixpkgs,
       home-manager,
-      nixvim,
       stylix,
       scroll-flake,
       ...
@@ -47,7 +42,6 @@
         config._module.args.minimaFlakeSrc = self;
         imports = [
           stylix.homeModules.stylix
-          nixvim.homeModules.nixvim
           ./home-module.nix
         ];
       };

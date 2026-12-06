@@ -3,7 +3,7 @@
   pkgs,
   layout,
   keybinds,
-  terminalEnabled,
+  terminalLauncher,
   bind,
   mouseModifier,
 }:
@@ -87,8 +87,8 @@ let
 
   groups = [
     [
-      (lib.optionalString terminalEnabled (
-        bind b.terminal "hl.dsp.exec_cmd(\"${pkgs.kitty}/bin/kitty\")"
+      (lib.optionalString (terminalLauncher != null) (
+        bind b.terminal "hl.dsp.exec_cmd(${luaStr "${terminalLauncher}"})"
       ))
       (
         if layout == "hy3" then

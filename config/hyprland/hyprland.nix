@@ -2,6 +2,7 @@
   cfg,
   pkgs,
   lib,
+  terminalLauncher,
 }:
 
 with lib;
@@ -206,10 +207,9 @@ concatStringsSep "\n" (
       (import ./config.d/input.nix)
       (import ./config.d/misc.nix)
       (import ./config.d/keybinds.nix {
-        inherit lib pkgs;
+        inherit lib pkgs terminalLauncher;
         layout = cfg.hyprland.layout;
         keybinds = cfg.keybinds;
-        terminalEnabled = cfg.terminal.enable;
         bind = hyprDefaultBind;
         mouseModifier = cfg.hyprland.modifier;
       })

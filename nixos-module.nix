@@ -3,6 +3,7 @@
 with lib;
 let
   cfg = config.minima;
+  texScheme = if cfg.tex.scheme == null then "scheme-small" else cfg.tex.scheme;
 in {
   imports = [
     ./lib.nix
@@ -57,9 +58,8 @@ in {
             osModule          = true;
             enableNvidia      = mkDefault cfg.enableNvidia;
             keybinds          = mkDefault cfg.keybinds;
-            terminal          = mkDefault cfg.terminal;
+            terminal.command  = mkDefault cfg.terminal.command;
             theming           = mkDefault cfg.theming;
-            shell             = mkDefault cfg.shell;
             session           = mkDefault cfg.session;
             extraPackages     = mkDefault cfg.extraPackages;
             darkTheme         = mkDefault cfg.darkTheme;
@@ -122,7 +122,7 @@ in {
     (mkIf cfg.tex.enable {
       environment.systemPackages = [
         (pkgs.texlive.combine (
-          { ${cfg.tex.scheme} = pkgs.texlive.${cfg.tex.scheme}; }
+          { ${texScheme} = pkgs.texlive.${texScheme}; }
           // optionalAttrs (cfg.tex.packages != null) cfg.tex.packages
         ))
       ];

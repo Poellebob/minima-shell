@@ -14,7 +14,6 @@ This document details all configuration options available in minima.
 - [Matugen Theming](#matugen-theming)
 - [TeX/LaTeX](#texlatex)
 - [Panel & Launcher](#panel--launcher)
-- [Vim/Editor Options](#vimeditor-options)
 
 ---
 
@@ -25,13 +24,9 @@ This document details all configuration options available in minima.
 | `minima.enable` | bool | `false` | Enable Minima shell |
 | `minima.enableNvidia` | bool | `false` | Enable NVIDIA GPU support |
 | `minima.theming.enable` | bool | `true` | Enable Breeze/Papirus/Rose-Pine styling |
-| `minima.shell.enable` | bool | `true` | Enable zsh, fzf, starship, etc. |
 | `minima.session.systemd.enable` | bool | `true` | Run the QuickShell panel and session daemons as systemd user units, started by the window manager config at compositor startup (rebuilds restart them automatically). When `false`, the window manager config execs them directly instead |
 | `minima.extraPackages` | list | `[]` | Extra packages to install |
-| `minima.terminal.enable` | bool | `true` | Enable Kitty terminal |
-| `minima.terminal.fontSize` | float | `13.0` | Kitty font size |
-| `minima.terminal.backgroundOpacity` | float | `0.8` | Kitty background opacity |
-| `minima.terminal.shellIntegration` | enum | `"enabled"` | Kitty shell integration mode (`"enabled"`, `"disabled"`, or `"no-cursor"`) |
+| `minima.terminal.command` | null/string | `null` | Shell command for the terminal keybind; `null` leaves it unbound |
 
 ### Example
 
@@ -41,15 +36,21 @@ This document details all configuration options available in minima.
     enable = true;
     enableNvidia = true;
     theming.enable = true;
-    extraPackages = with pkgs; [ git curl ];
-    terminal = {
-      fontSize = 14.0;
-      backgroundOpacity = 0.9;
-      shellIntegration = "enabled";
-    };
+    extraPackages = [ pkgs.foot ];
+    terminal.command = "foot --app-id=terminal";
   };
 }
 ```
+
+`terminal.command` is run by a shell script. It does not install or configure a
+terminal emulator. Set it in standalone Home Manager, or set it in NixOS and
+override it per user in Home Manager if needed.
+
+Minima's default `kdeglobals` leaves KDE's terminal preference unset. KDE actions
+that launch another program inside a terminal need a compatible terminal
+executable (and, where applicable, a desktop service), not an arbitrary shell
+command. To configure that separately, customize `[General]` in
+`minima.kdeglobals` or manage `kdeglobals` yourself with `minima.theming.enable = false`.
 
 ## Window Managers
 
@@ -80,7 +81,7 @@ This document details all configuration options available in minima.
       enable = true;      # default
       layout = "master";
       extraLua = ''
-        hl.window_rule({ match = { class = "kitty" }, opacity = "0.9" })
+        hl.window_rule({ match = { class = "foot" }, opacity = "0.9" })
       '';
       plugins = [ pkgs.hyprlandPlugins.hyprbars ];
     };
@@ -119,7 +120,7 @@ for Hyprland and `bindsym` lines for Sway/Scroll. Use common modifier names:
 | Option | Type | Description |
 |--------|------|-------------|
 | `minima.keybinds.enable` | bool | Enable all built-in bindings |
-| `minima.keybinds.terminal` | list | Open Kitty; default `[ "Main" "Return" ]` |
+| `minima.keybinds.terminal` | list | Run `minima.terminal.command` when configured; default `[ "Main" "Return" ]` |
 | `minima.keybinds.{window,session,focus,move,resize,layout,tree}` | attrs | Standard window-manager action bindings |
 | `minima.keybinds.{hy3,scroll}` | attrs | Layout-specific action bindings |
 | `minima.keybinds.{scratchpad,screenshot,audio,brightness,media}` | attrs | Scratchpad, screenshot, and hardware bindings |
@@ -335,12 +336,13 @@ panel, launcher, and Sway/Hyprland via QuickShell templates.
 
 ## TeX/LaTeX
 
+Optional TeX Live packages are independent of any editor configuration.
+
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `minima.tex.enable` | bool | `false` | Enable texlive |
-| `minima.tex.scheme` | null/string | `null` | Texlive scheme (e.g., `"scheme-full"`) |
-| `minima.tex.packages` | null/attrs | `null` | Extra texlive packages |
-| `minima.tex.spell` | list | `[]` | Language codes for vim spellfiles |
+| `minima.tex.enable` | bool | `false` | Enable TeX Live |
+| `minima.tex.scheme` | null/string | `null` | TeX Live scheme (e.g., `"scheme-full"`); `null` uses `"scheme-small"` |
+| `minima.tex.packages` | null/attrs | `null` | Extra TeX Live packages |
 
 ### Example
 
@@ -348,12 +350,8 @@ panel, launcher, and Sway/Hyprland via QuickShell templates.
 {
   minima.tex = {
     enable = true;
-    scheme = "scheme-full";
-    packages = {
-      texlive-core = null;
-      texlive-latexextra = null;
-    };
-    spell = [ "en" "de" ];
+    scheme = "scheme-small";
+    packages = { inherit (pkgs.texlive) latexmk; };
   };
 }
 ```
@@ -403,176 +401,3 @@ panel, launcher, and Sway/Hyprland via QuickShell templates.
   };
 }
 ```
-
----
-
-## Vim/Editor Options
-
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `minima.vim.enable` | bool | `true` | Enable NixVim editor |
-| `minima.vim.theme.name` | string | `"catppuccin"` | Color scheme name |
-| `minima.vim.theme.flavour` | string | `"mocha"` | Theme flavour |
-
-### LSP Options
-
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `minima.vim.lsp.servers` | attrs | `{}` | Extra LSP servers configuration |
-| `minima.vim.lsp.formatter` | attrs | `{}` | Extra conform `formatters_by_ft` entries by filetype |
-| `minima.vim.lsp.formatterOpts` | attrs | `{}` | Formatter definitions (e.g. custom args) |
-
-The editor is built on Nixvim with a gnvim-style layout: `nixvim/options.nix`,
-`keymaps.nix`, `autocommands.nix`, `diagnostics.nix`, `performance.nix` and one
-file per plugin under `nixvim/plugins/`. Language-specific config (LSP server,
-linter, formatter) lives one file per language under `nixvim/languages/`.
-Completion uses blink-cmp, LSP is
-wired with inlay hints and `gd`/`gD`/`gi`/`K`/`<leader>ca` keymaps, formatting
-uses conform-nvim, linting uses nvim-lint, and the UI is mini.nvim + lualine +
-bufferline + noice. Any file dropped into `nixvim/plugins/*.nix` or
-`nixvim/languages/*.nix` is imported
-automatically.
-
-### LaTeX / PDF Viewer
-
-VimTeX is enabled with latexmk compilation and Nixvim's `texliveMedium` toolchain.
-This is independent of the optional `minima.tex` installation.
-
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `minima.vim.vimtex.viewer.method` | string | `"general"` | VimTeX viewer integration, e.g. `general`, `zathura`, `mupdf`, or `skim` |
-| `minima.vim.vimtex.viewer.package` | package/null | `null` | Optional viewer package added to Neovim's PATH; Zathura and MuPDF methods install their packages automatically |
-| `minima.vim.vimtex.viewer.executable` | string/null | `null` | General viewer executable; null uses the system PDF opener |
-| `minima.vim.vimtex.viewer.options` | string | `"@pdf"` | General viewer arguments; supports `@pdf`, `@tex`, `@line`, `@col` |
-
-Use a native viewer method for SyncTeX integration. The general system opener
-does not provide forward/inverse search by itself. Skim must be installed separately
-on macOS. Executable and argument options apply only to the `general` method.
-
-```nix
-minima.vim.vimtex.viewer.method = "zathura";
-```
-
-For a custom general viewer:
-
-```nix
-minima.vim.vimtex.viewer = {
-  method = "general";
-  package = pkgs.kdePackages.okular;
-  executable = "okular";
-  options = "--unique @pdf#src:@line@tex";
-};
-```
-
-### Writing Keymaps
-
-Leader and local leader are both Space. LaTeX mappings are buffer-local to TeX files.
-VimTeX's other default mappings remain available.
-
-| Key | Action |
-|-----|--------|
-| `<localleader>ll` | Toggle continuous LaTeX compilation |
-| `<localleader>lv` | Open PDF / forward search |
-| `<localleader>le` | Show compilation errors |
-| `<localleader>lt` | Toggle table of contents |
-| `<localleader>lk` | Stop compilation |
-| `<localleader>lc` | Clean auxiliary files |
-| `<localleader>li` | Show project information |
-| `<leader>ui` | Toggle image rendering |
-| `<leader>um` | Toggle Markdown browser preview |
-
-markdown-preview opens a live preview in the default web browser, with synchronized
-scrolling. Use `<leader>um` in a Markdown buffer to open or close it.
-
-image.nvim uses the Kitty graphics backend and ImageMagick CLI processor, with
-Markdown integration enabled. It requires a terminal supporting the Kitty graphics
-protocol. For tmux, enable `allow-passthrough` and disable `visual-activity`.
-Other backends can be selected through `programs.nixvim.plugins.image.settings.backend`.
-
-### Keybindings
-
-| Option | Type | Description |
-|--------|------|-------------|
-| `minima.vim.keybinds` | list | Extra keybindings |
-| `minima.vim.keybinds[].mode` | string | Mode (`"n"`, `"i"`, `"v"`, `"t"`, etc.) |
-| `minima.vim.keybinds[].key` | string | Key to bind |
-| `minima.vim.keybinds[].action` | string | Action to execute |
-| `minima.vim.keybinds[].desc` | string | Description |
-
-### Autocmds
-
-| Option | Type | Description |
-|--------|------|-------------|
-| `minima.vim.autocmd` | list | Extra autocommands |
-| `minima.vim.autocmd[].event` | string/list | Event(s) to trigger on |
-| `minima.vim.autocmd[].pattern` | string/list | File pattern |
-| `minima.vim.autocmd[].command` | string | Command to run |
-| `minima.vim.autocmd[].desc` | string | Description |
-
-### Example
-
-```nix
-{
-  minima.vim = {
-    enable = true;
-    theme = {
-      name = "catppuccin";
-      flavour = "mocha";
-    };
-    lsp = {
-      servers = {
-        pyright = {};
-        rust_analyzer = {};
-      };
-      formatter = {
-        python = [ "black" ];
-      };
-    };
-    keybinds = [
-      {
-        mode = "n";
-        key = "<leader>tt";
-        action = "<cmd>ToggleTerm direction=float<cr>";
-        desc = "Floating terminal";
-      }
-    ];
-    autocmd = [
-      {
-        event = "BufWritePre";
-        pattern = "*.go";
-        command = "lua vim.lsp.buf.format()";
-      }
-    ];
-  };
-}
-```
-
-### Default Vim Settings
-
-The following settings are enabled by default in `nixvim/options.nix`:
-
-- **Indentation**: `tabstop=2`, `shiftwidth=2`, `expandtab=true`, `autoindent=true`
-- **UI**: `number`, `relativenumber`, `cursorline`, `cursorcolumn`, `signcolumn`, `splitright`, `splitbelow`, folding with custom fillchars
-- **Clipboard**: `"unnamedplus"`
-- **Search**: `incsearch`, `ignorecase`, `smartcase`
-
-### Default Enabled Vim Plugins
-
-- **UI**: catppuccin, mini.nvim (files/pick/surround/pairs/icons/...), lualine, bufferline, noice, smartcolumn
-- **Completion**: blink-cmp (+ luasnip, friendly-snippets)
-- **Syntax**: treesitter (all grammars)
-- **Git**: gitsigns (line blame), lazygit, gitignore
-- **LSP**: nvim-lsp (inlay hints), lsp-lines, lsp-signature, lspkind, trouble
-- **Formatting/Linting**: conform-nvim, nvim-lint
-- **Editing**: flash (disabled by default), smart-splits, toggleterm, comment via mini.ai/surround
-- **Markdown**: markdown-preview (browser preview), image.nvim (kitty backend)
-- **LaTeX**: VimTeX (latexmk, configurable PDF viewer)
-- **Nix**: direnv, nix, nix-develop
-- **Misc**: trouble diagnostics, lint, performance byte-compilation
-
-### Default LSP Servers
-
-- `nixd` - Nix language server (flake-aware nixpkgs expr + nixfmt formatting)
-- `lua_ls` - Lua language server
-- `bashls`, `cssls`, `html`, `jsonls`, `marksman`, `pyright`, `yamlls`
-- `ltex` - Grammar/spell checking

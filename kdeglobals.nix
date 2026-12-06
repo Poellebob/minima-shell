@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ lib, ... }:
 
 with lib;
 {
@@ -142,10 +142,6 @@ with lib;
     LastUsedCustomAccentColor=232,203,45
     ColorScheme=BreezeDark
     UseSystemBell=true
-    ${optionalString config.minima.terminal.enable ''
-    TerminalApplication=kitty
-    TerminalService=${pkgs.kitty}/share/applications/kitty.desktop
-    ''}
 
     [Icons]
     Theme=Papirus-Dark

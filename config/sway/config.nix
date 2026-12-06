@@ -2,6 +2,7 @@
   cfg,
   pkgs,
   lib,
+  terminalLauncher,
 }:
 
 with lib;
@@ -130,10 +131,9 @@ pkgs.writeText "${wm}-config" ''
   ${swayConfText wm}
 
    ${import ./config.d/keybinds.nix {
-     inherit wm pkgs;
+     inherit wm pkgs terminalLauncher;
      modifier = if wm == "scroll" then cfg.scroll.modifier else cfg.sway.modifier;
      keybinds = cfg.keybinds;
-     terminalEnabled = cfg.terminal.enable;
      bind = swayDefaultBind (if wm == "scroll" then cfg.scroll.modifier else cfg.sway.modifier);
      bindExpr = swayBindExpr (if wm == "scroll" then cfg.scroll.modifier else cfg.sway.modifier);
    }}

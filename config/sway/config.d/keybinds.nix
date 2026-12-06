@@ -3,7 +3,7 @@
   pkgs,
   modifier,
   keybinds,
-  terminalEnabled,
+  terminalLauncher,
   bind,
   bindExpr,
 }:
@@ -12,7 +12,7 @@ let
   b = keybinds;
 in
 ''
-  ${if terminalEnabled then bind b.terminal "exec ${pkgs.kitty}/bin/kitty" else ""}
+  ${if terminalLauncher != null then bind b.terminal "exec ${terminalLauncher}" else ""}
   ${bind b.window.close "kill"}
   ${bind b.window.floating "floating toggle"}
   ${bind b.window.fullscreen "fullscreen toggle"}

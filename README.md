@@ -37,7 +37,7 @@ Minima is a Home Manager module. **Home Manager is required**, regardless of how
 - On a non-NixOS distro, minima runs as a standalone Home Manager configuration on top of an already-installed window manager.
 - On NixOS, minima is a NixOS module that installs the window manager
 and passes system-level options down to Home Manager, which actually manages
-all of your config files, the QuickShell panel, styling, and shell setup.
+the compositor config, QuickShell panel, and desktop styling.
 
 You also need a window manager — **Hyprland** (the default), **Sway**,
 **SwayFX**, or **Scroll**. Select it with `minima.<wm>.enable`
@@ -71,12 +71,10 @@ hyprland defaults to true with the dwindle layout.
           minima = {
             enable = true;
             hyprland.enable = true;  # default; or sway.enable / scroll.enable
-            shell.enable = true;
             theming.enable = true;
             darkTheme = true;
             wallpaper.engineEnabled = true;
             panel.alwaysVisible = true;
-            vim.enable = true;
           };
         }
       ];
@@ -115,6 +113,8 @@ hyprland defaults to true with the dwindle layout.
             enable = true;
             sway.enable = true;  # or hyprland.enable (default) / scroll.enable
             enableNvidia = false;
+            # Optional; install and configure the terminal separately.
+            # terminal.command = "foot";
           };
 
           home-manager.users."your-username" = {
@@ -124,12 +124,10 @@ hyprland defaults to true with the dwindle layout.
             home.stateVersion = "25.11";
             minima = {
               enable = true;
-              shell.enable = true;
               theming.enable = true;
-            darkTheme = true;
-            wallpaper.engineEnabled = true;
-            panel.alwaysVisible = true;
-              vim.enable = true;
+              darkTheme = true;
+              wallpaper.engineEnabled = true;
+              panel.alwaysVisible = true;
             };
           };
         }
@@ -190,8 +188,6 @@ dumps.
 - **Session as systemd units** — panel and helper daemons run as user units started by the compositor at startup, so rebuilds apply without relogging
 - **Material you theming** — matugen-rendered colors using a seed color, applied to the panel, launcher, and Sway
 - **KDE-style styling** — Breeze cursor/GTK/Qt theming, Papirus icons, `kdeglobals`
-- **Shell setup** — zsh, starship, eza, fzf, zoxide, bat, ripgrep, lazygit
-- **Neovim via NixVim** — batteries-included editor with LSP, completion, formatting, and linting
 - **Extra packages** — add anything with `minima.extraPackages`
 - **NVIDIA support** — flip on `minima.enableNvidia` for proprietary driver handling
 - **Desktop integration** — XDG portals, desktop menus, Dolphin-adjacent KDE packages
@@ -224,8 +220,16 @@ minima.keybinds = {
 ### Built-In
 
 All built-in bindings are configurable through `minima.keybinds`; set a binding
-to `[]` to disable it. `Main + Return` opens Kitty while `minima.terminal.enable`
-is enabled. `minima.keybinds.custom` adds executable or raw compositor bindings.
+to `[]` to disable it. `Main + Return` (Super+Enter by default) runs
+`minima.terminal.command` on Hyprland, Sway, SwayFX, and Scroll. Set it to a shell
+command such as `"foot"` after installing that terminal, or leave it `null`
+(the default) for no terminal binding. NixOS passes the command to Home Manager
+as a default that each user can override. `minima.keybinds.custom` adds
+executable or raw compositor bindings.
+
+Minima does not manage your login shell, terminal, editor, or SSH agent. Configure
+them separately. KDE's default terminal is also separate from the keybind; see
+[Core Options](./OPTIONS.md#core-options).
 
 > hy3 actions only apply if the layout is hy3
 

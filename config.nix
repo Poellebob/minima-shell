@@ -96,11 +96,16 @@ let
     else
       null;
 
+  # Only the script path enters compositor config; shell syntax stays in the script.
+  terminalLauncher =
+    if cfg.terminal.command == null then null else pkgs.writeShellScript "minima-terminal" cfg.terminal.command;
+
   mkSwayConfig = import ./config/sway/config.nix {
     inherit
       cfg
       pkgs
       lib
+      terminalLauncher
       ;
   };
   mkHyprlandConfig = import ./config/hyprland/hyprland.nix {
@@ -108,6 +113,7 @@ let
       cfg
       pkgs
       lib
+      terminalLauncher
       ;
   };
 in

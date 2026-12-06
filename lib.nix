@@ -249,7 +249,7 @@ in
         description = "Custom keybindings using common modifier names (Main, Shift, Ctrl, Alt)";
       };
 
-      terminal = keybindOption [ "Main" "Return" ] "Open Kitty";
+      terminal = keybindOption [ "Main" "Return" ] "Run the configured terminal command";
       window = {
         close = keybindOption [ "Main" "q" ] "Close the focused window";
         floating = keybindOption [ "Main" "space" ] "Toggle floating for the focused window";
@@ -342,31 +342,11 @@ in
       };
     };
 
-    terminal = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Enable Kitty terminal";
-      };
-      fontSize = mkOption {
-        type = types.float;
-        default = 13.0;
-        description = "Kitty font size";
-      };
-      backgroundOpacity = mkOption {
-        type = types.float;
-        default = 0.8;
-        description = "Kitty background opacity";
-      };
-      shellIntegration = mkOption {
-        type = types.enum [
-          "enabled"
-          "disabled"
-          "no-cursor"
-        ];
-        default = "enabled";
-        description = "Kitty shell integration mode";
-      };
+    terminal.command = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "foot --app-id=terminal";
+      description = "Shell command for the built-in terminal binding. Null leaves the shortcut unbound. Does not install a terminal or set the KDE defaults.";
     };
 
     displays = mkOption {
@@ -387,12 +367,6 @@ in
       type = types.bool;
       default = true;
       description = "Enable hardcoded Minima styling (Breeze/Papirus/Rose-Pine)";
-    };
-
-    shell.enable = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Enable zsh, fzf, starship, etc.";
     };
 
     session = {
@@ -435,17 +409,12 @@ in
       scheme = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Texlive scheme name, e.g. \"scheme-full\"";
+        description = "TeX Live scheme name, e.g. \"scheme-full\". Null uses \"scheme-small\".";
       };
       packages = mkOption {
         type = types.nullOr (types.attrsOf types.anything);
         default = null;
         description = "Extra texlive packages as an attrset";
-      };
-      spell = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "List of language codes for neovim spellfiles";
       };
     };
 
