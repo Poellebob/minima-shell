@@ -88,11 +88,8 @@ in
       ]
       ++ cfg.extraPackages
       ++ optionals cfg.tex.enable [
-        (pkgs.texlive.combine (
-          {
-            ${texScheme} = pkgs.texlive.${texScheme};
-          }
-          // lib.optionalAttrs (cfg.tex.packages != null) cfg.tex.packages
+        (pkgs.texlive.withPackages (ps:
+          [ ps.${texScheme} ] ++ builtins.attrValues (if cfg.tex.packages == null then {} else cfg.tex.packages)
         ))
       ];
 

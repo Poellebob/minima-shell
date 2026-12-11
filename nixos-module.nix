@@ -16,9 +16,7 @@ in {
       minima.hyprland.keyboardLayout = mkDefault config.services.xserver.xkb.layout;
 
       # Keep shell diagnostics across reboots, with journald managing rotation.
-      services.journald.extraConfig = mkIf cfg.session.systemd.enable ''
-        Storage=persistent
-      '';
+      services.journald.settings.Journal.Storage = mkIf cfg.session.systemd.enable "persistent";
       systemd.coredump.enable = mkIf cfg.session.systemd.enable (mkDefault true);
 
       programs.hyprland = mkIf cfg.hyprland.enable {
@@ -54,6 +52,9 @@ in {
 
       home-manager.sharedModules = [
         {
+          # A shared package set does not accept per-user overlays.
+          stylix.overlays.enable = mkIf config.home-manager.useGlobalPkgs (mkDefault false);
+
           minima = {
             osModule          = true;
             enableNvidia      = mkDefault cfg.enableNvidia;
@@ -121,9 +122,8 @@ in {
 
     (mkIf cfg.tex.enable {
       environment.systemPackages = [
-        (pkgs.texlive.combine (
-          { ${texScheme} = pkgs.texlive.${texScheme}; }
-          // optionalAttrs (cfg.tex.packages != null) cfg.tex.packages
+        (pkgs.texlive.withPackages (ps:
+          [ ps.${texScheme} ] ++ attrValues (if cfg.tex.packages == null then {} else cfg.tex.packages)
         ))
       ];
     })
